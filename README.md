@@ -150,9 +150,22 @@ Service-layer business logic is verified using **JUnit 5 and Mockito** across al
 Run unit tests with:
 
 ```bash
+# Customer Service
+cd customer-service/customer-service
+mvn test
+
+# Product Service
+cd ../../product-service/product_service
+mvn test
+
+# Order Service
+cd ../../order-service/order-service
+mvn test
+
+# Payment Service
+cd ../../payment-service/payment_service
 mvn test
 ```
-
 
 ### Successful Order Creation
 
