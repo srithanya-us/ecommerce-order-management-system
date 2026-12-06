@@ -1,0 +1,15 @@
+# Compiled Maven build outputs
+target/
+*.jar
+*.war
+
+# Eclipse IDE files
+.metadata/
+.settings/
+.project
+.classpath
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

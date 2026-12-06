@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Order Management Portal (Operations)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+            color: #1e293b;
+        }
+        #loginScreen {
+            max-width: 400px;
+            margin: 80px auto;
+            background: white;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        #loginScreen h2 {
+            margin-top: 0;
+            text-align: center;
+            color: #0f172a;
+            border: none;
+        }
+        #loginScreen p {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        #dashboardScreen {
+            display: none;
+        }
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 18px 28px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .badge {
+            background: #10b981;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .logout-btn {
+            background: #ef4444;
+            padding: 6px 14px;
+            width: auto;
+            margin: 0;
+            font-size: 12px;
+        }
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 17px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px 0;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            box-sizing: border-box;
+            font-size: 14px;
+            background: white;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .pay-btn {
+            background: #10b981;
+            width: auto;
+            padding: 6px 14px;
+            margin: 0;
+        }
+        .pay-btn:hover {
+            background: #059669;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+        th, td {
+            padding: 11px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+        .status-created {
+            background: #fef3c7;
+            color: #b45309;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .product-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <h2>🔐 E-Commerce Order Management System</h2>
+    <p>Internal Operations Portal • Authorized Staff Only</p>
+
+    <label>Username</label>
+    <input type="text" id="empUser" placeholder="Enter username">
+
+    <label>Password</label>
+    <input type="password" id="empPass" placeholder="••••••••">
+
+    <button onclick="login()">Sign In</button>
+    <p id="loginError" style="color: #ef4444; font-weight: bold; margin: 0;"></p>
+    <p>Customer • Product • Order • Payment</p>
+</div>
+
+<div id="dashboardScreen">
+    <header>
+        <div>
+            <h1>🏢 E-Commerce Order Management System (OMS)</h1>
+            <small style="color: #94a3b8;">Operations Portal • Logged in as: <strong id="loggedUser" style="color: white;"></strong></small>
+        </div>
+        <div class="header-right">
+            <span class="badge">● All Microservices UP</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h2>📦 Create Order</h2>
+            <label>Customer</label>
+            <select id="customerId">
+                <option value="">Loading customers...</option>
+            </select>
+
+            <label>Product</label>
+            <select id="productId">
+                <option value="">Loading products...</option>
+            </select>
+
+            <label>Quantity</label>
+            <input type="number" id="quantity" value="1" min="1">
+
+            <button onclick="placeOrder()">Submit Order</button>
+            <p id="orderMsg" style="font-weight: bold; color: #2563eb; margin: 0;"></p>
+        </div>
+
+        <div class="card">
+            <h2>🏷️ Available Inventory (Product Service)</h2>
+            <div class="product-list">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Unit Price (₹)</th>
+                            <th>Available Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable">
+                        <tr><td colspan="3">Loading inventory...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+     
+
+    <div class="card">
+        <h2>🧾 Active Orders &amp; Payment Settlement (Order + Payment Services)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Total Amount</th>
+                    <th>Order Status</th>
+                    <th>Payment Action</th>
+                </tr>
+            </thead>
+            <tbody id="orderTable">
+                <tr><td colspan="7">Loading orders...</td></tr>
+            </tbody>
+        </table>
+    </div>
+ </div>
+
+<script>
+    function login() {
+        const user = document.getElementById('empUser').value.trim();
+        const pass = document.getElementById('empPass').value.trim();
+        if (user && pass) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboardScreen').style.display = 'block';
+            document.getElementById('loggedUser').innerText = user;
+            loadCustomers();
+            loadProducts();
+            loadOrders();
+        } else {
+            document.getElementById('loginError').innerText = 'Please enter both username and password!';
+        }
+    }
+
+    function logout() {
+        document.getElementById('dashboardScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+        document.getElementById('empPass').value = '';
+        document.getElementById('loginError').innerText = '';
+    }
+
+    async function loadCustomers() {
+        const res = await fetch('/customer');
+        const customers = await res.json();
+        document.getElementById('customerId').innerHTML = customers.map(c =>
+            `<option value="${c.customerId}">#${c.customerId} - ${c.customerName}</option>`
+        ).join('');
+    }
+
+    async function loadProducts() {
+        const res = await fetch('/product');
+        const products = await res.json();
+        document.getElementById('productTable').innerHTML = products.map(p =>
+            `<tr>
+                <td>${p.productName}</td>
+                <td>₹${p.productPrice.toLocaleString()}</td>
+                <td>${p.stock} units</td>
+            </tr>`
+        ).join('');
+
+        document.getElementById('productId').innerHTML = products.map(p =>
+            `<option value="${p.productId}">${p.productName} (₹${p.productPrice.toLocaleString()} • ${p.stock} in stock)</option>`
+        ).join('');
+    }
+
+    async function loadOrders() {
+        try {
+            const res = await fetch('/order');
+            if (!res.ok) {
+                document.getElementById('orderTable').innerHTML =
+                    `<tr><td colspan="7" style="color:#ef4444;">Failed to load orders (${res.status})</td></tr>`;
+                return;
+            }
+            const orders = await res.json();
+            if (!orders.length) {
+                document.getElementById('orderTable').innerHTML =
+                    `<tr><td colspan="7">No orders yet. Create your first order above!</td></tr>`;
+                return;
+            }
+            document.getElementById('orderTable').innerHTML = orders.map(o => `
+                <tr>
+                    <td>#${o.orderId}</td>
+                    <td>${o.customerName ?? 'N/A'}</td>
+                    <td>${o.productName ?? 'N/A'}</td>
+                    <td>${o.quantity}</td>
+                    <td>₹${(o.totalPrice ?? 0).toLocaleString()}</td>
+                    <td><span class="${o.orderStatus === 'CONFIRMED' ? 'status-confirmed' : 'status-created'}">${o.orderStatus}</span></td>
+                    <td>${o.orderStatus === 'CREATED'
+                        ? `<button class="pay-btn" onclick="payOrder(${o.orderId})">Process Payment</button>`
+                        : '✅ Settled'}</td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            document.getElementById('orderTable').innerHTML =
+                `<tr><td colspan="7" style="color:#ef4444;">Error loading orders: ${err.message}</td></tr>`;
+        }
+    }
+
+    async function placeOrder() {
+        const payload = {
+            customerId: parseInt(document.getElementById('customerId').value),
+            productId: parseInt(document.getElementById('productId').value),
+            quantity: parseInt(document.getElementById('quantity').value)
+        };
+        const res = await fetch('/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+            document.getElementById('orderMsg').style.color = '#10b981';
+            document.getElementById('orderMsg').innerText = '✅ Order Created & Stock Updated!';
+            loadProducts();
+            loadOrders();
+        } else {
+            document.getElementById('orderMsg').style.color = '#ef4444';
+            document.getElementById('orderMsg').innerText = '❌ ' + await res.text();
+        }
+    }
+
+    async function payOrder(orderId) {
+        const res = await fetch('/payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId: orderId, paymentMethod: 'UPI' })
+        });
+        if (res.ok) {
+            loadOrders();
+        } else {
+            alert('Payment Error: ' + await res.text());
+        }
+    }
+</script>
+</body>
+</html>
+
