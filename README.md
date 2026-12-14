@@ -268,6 +268,6 @@ ECommerce_Order_Management_System/
 
 **Sri Thanya**
 
-Java / Spring Boot Backend Developer
+Java / Spring Boot full stack Developer
 
 GitHub: https://github.com/srithanya-us
